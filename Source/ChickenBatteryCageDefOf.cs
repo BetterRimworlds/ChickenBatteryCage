@@ -39,6 +39,12 @@ public static class ChickenBatteryCageDefOf
     /// stack is made of.
     public static ThingDef EggChickenUnfertilized;
 
+    /// Glitter Tech project that unlocks the stasis generator.
+    public static ResearchProjectDef ChickenStasis;
+
+    /// The 1×1 field generator built from a cage's action menu.
+    public static ThingDef ChickenStasisGenerator;
+
     static ChickenBatteryCageDefOf()
     {
         DefOfHelper.EnsureInitializedInCtor(typeof(ChickenBatteryCageDefOf));

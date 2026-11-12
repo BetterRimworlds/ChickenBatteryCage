@@ -88,4 +88,11 @@
   <ChickenBatteryCage.PenIntake.Button>Intake age limits…</ChickenBatteryCage.PenIntake.Button>
   <ChickenBatteryCage.PenIntake.Title>Pen intake age limits</ChickenBatteryCage.PenIntake.Title>
   <ChickenBatteryCage.PenIntake.Description>Applies to all animals allowed by this pen marker. Handlers will not bring in animals above the limit. Animals already inside stay; aging does not trigger relocation. Species permissions still apply.</ChickenBatteryCage.PenIntake.Description>
+	<ChickenBatteryCage.Inspect.Stasis>Stasis: on</ChickenBatteryCage.Inspect.Stasis>
+	<ChickenBatteryCage.Gizmo.BuildStasis>Build stasis generator</ChickenBatteryCage.Gizmo.BuildStasis>
+	<ChickenBatteryCage.Gizmo.BuildStasisDesc>Place a chicken stasis generator touching this cage network. While the generator is powered, every hen in the network stops aging, eating, laying, and producing waste.</ChickenBatteryCage.Gizmo.BuildStasisDesc>
+	<ChickenBatteryCage.Stasis.MustTouchCage>A chicken stasis generator must touch a battery cage by an edge or a corner.</ChickenBatteryCage.Stasis.MustTouchCage>
+	<ChickenBatteryCage.Stasis.Holding>Stasis field: holding the attached cage network.</ChickenBatteryCage.Stasis.Holding>
+	<ChickenBatteryCage.Stasis.Idle>Stasis field: off. The attached cages are running normally.</ChickenBatteryCage.Stasis.Idle>
+	<ChickenBatteryCage.Stasis.Unattached>Stasis field: not attached to a battery cage.</ChickenBatteryCage.Stasis.Unattached>
 </LanguageData>

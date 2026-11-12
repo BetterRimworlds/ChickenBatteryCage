@@ -25,4 +25,34 @@
 			</rulesStrings>
 		</generalRules>
 	</ResearchProjectDef>
+
+	<ResearchProjectDef>
+		<defName>ChickenStasis</defName>
+		<label>Chicken Stasis</label>
+		<description>A glitterworld field that holds a whole battery-cage network in suspension. While a powered chicken stasis generator is attached to a network, the hens stop aging, eating, laying, and producing waste, and the flock becomes a chicken bank. Build the generator from a battery cage's action menu; it is not listed in the architect menu.</description>
+		<baseCost>1500</baseCost>
+		<techLevel>Ultra</techLevel>
+		<prerequisites>
+			<li>ChickenBatteryCage</li>
+		</prerequisites>
+		<requiredResearchBuilding>HiTechResearchBench</requiredResearchBuilding>
+		<tab>GlitterTech</tab>
+		<!-- One row under the lowest project on this tab (luminescent walls at
+		     Y 5) and three columns from the left edge of the tree. -->
+		<researchViewX>3</researchViewX>
+		<researchViewY>6</researchViewY>
+		<generalRules>
+			<rulesStrings>
+				<li>subject->chicken stasis</li>
+				<li>subject->a chicken bank</li>
+
+				<li>subject_story->kept a flock unchanged for years inside a glimmering stasis field</li>
+				<li>subject_story->banked laying hens the way other towns banked silver</li>
+				<li>subject_story->learned to stop a hen's clock without stopping the hen</li>
+
+				<li>subject_gerund->holding hens in stasis</li>
+				<li>subject_gerund->banking a flock</li>
+			</rulesStrings>
+		</generalRules>
+	</ResearchProjectDef>
 </Defs>

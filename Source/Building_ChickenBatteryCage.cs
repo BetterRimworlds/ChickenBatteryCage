@@ -95,6 +95,10 @@ public class Building_ChickenBatteryCage : Building
     /// notices and egg spawning can be suppressed.
     bool simulating;
 
+    /// True during the developer time-skip. Stasis must not rewrite entry
+    /// ticks on that temporary clock.
+    internal bool IsSimulating => simulating;
+
     /// Eggs produced during a dev simulation, logged instead of spawned. Kept
     /// fractional so a short step's sub-egg output is not rounded away before
     /// the run total is summed.
@@ -1158,6 +1162,11 @@ public class Building_ChickenBatteryCage : Building
             sb.AppendLine("ChickenBatteryCage.Inspect.Unroofed".Translate(daysLeft));
         }
 
+        if (CageNetwork.StasisActive(cluster))
+        {
+            sb.AppendLine("ChickenBatteryCage.Inspect.Stasis".Translate());
+        }
+
         int clusterChickens = CageNetwork.ChickenCount(cluster);
         sb.AppendLine("ChickenBatteryCage.Inspect.Chickens".Translate(
             clusterChickens,
@@ -1284,6 +1293,24 @@ public class Building_ChickenBatteryCage : Building
             icon = def.uiIcon,
             action = () => Find.WindowStack.Add(new Window_CageHenIntake(this)),
         };
+
+        // The generator is not in the architect menu. Once the research is
+        // done, any cage in the network offers the placement tool.
+        ResearchProjectDef stasisResearch = ChickenBatteryCageDefOf.ChickenStasis;
+        if (stasisResearch != null && stasisResearch.IsFinished)
+        {
+            ThingDef generator = ChickenBatteryCageDefOf.ChickenStasisGenerator;
+            yield return new Command_Action
+            {
+                defaultLabel = "ChickenBatteryCage.Gizmo.BuildStasis".Translate(),
+                defaultDesc = "ChickenBatteryCage.Gizmo.BuildStasisDesc".Translate(),
+                icon = generator.uiIcon,
+                action = delegate
+                {
+                    Find.DesignatorManager.Select(new Designator_Build(generator));
+                },
+            };
+        }
 
         // The stress tools are destructive, so they need both the game's dev
         // mode and God mode turned on.
@@ -2031,6 +2058,30 @@ public class Building_ChickenBatteryCage : Building
         ReleaseEggBatches();
     }
 
+    /// Holds every housed hen at the age she had at the start of a stasis interval.
+    internal void FreezeBiologicalAges(int intervalStart, int now)
+    {
+        if (chickens == null)
+        {
+            return;
+        }
+
+        foreach (CagedChickenRecord record in chickens)
+        {
+            record.enteredAtGameTick = CageStasisMath.FrozenEntryTick(
+                record.enteredAtGameTick,
+                intervalStart,
+                now);
+        }
+    }
+
+    /// Marks the egg clock settled without crediting eggs, so a stasis interval
+    /// is not laid all at once when the field drops.
+    internal void ParkEggClock(int now)
+    {
+        eggCheckedAtTick = now;
+    }
+
     /**
      * Credits the eggs laid since the last settlement into this cage's own box
      * without placing a stack. Accrual is independent of stack release: the
@@ -2081,6 +2132,13 @@ public class Building_ChickenBatteryCage : Building
     void ApplyEggProductionElapsed(int elapsed, int fedTicks)
     {
         if (elapsed <= 0 || fedTicks <= 0 || chickens == null || chickens.Count == 0)
+        {
+            return;
+        }
+
+        // Hens in stasis do not lay. The egg clock is parked by settlement so
+        // the skipped interval is not credited once the field drops.
+        if (CageNetwork.StasisActive(CageNetwork.Cluster(this)))
         {
             return;
         }
@@ -2252,6 +2310,14 @@ public class Building_ChickenBatteryCage : Building
             return;
         }
 
+        // A held flock does not die of age, hunger, or waste. Leave the
+        // exposure where it is so the deferred roll happens once the field
+        // drops, instead of being spent while the bank is closed.
+        if (CageNetwork.StasisActive(CageNetwork.Cluster(this)))
+        {
+            return;
+        }
+
         mortalityCheckedAtTick = now;
         ApplyMortalityElapsed(elapsed);
     }
@@ -2260,6 +2326,11 @@ public class Building_ChickenBatteryCage : Building
     void ApplyMortalityElapsed(int elapsed)
     {
         if (elapsed <= 0 || chickens == null || chickens.Count == 0)
+        {
+            return;
+        }
+
+        if (CageNetwork.StasisActive(CageNetwork.Cluster(this)))
         {
             return;
         }

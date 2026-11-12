@@ -108,6 +108,47 @@ public static class CageNetwork
     }
 
     /**
+     * True when a powered stasis generator touches any cage in the cluster.
+     * One generator holds the whole connected network: every hen stops aging,
+     * eating, laying, and producing waste until the field drops.
+     */
+    public static bool StasisActive(IReadOnlyList<Building_ChickenBatteryCage> cluster)
+    {
+        if (cluster == null)
+        {
+            return false;
+        }
+
+        foreach (Building_ChickenBatteryCage cage in cluster)
+        {
+            if (!Alive(cage) || cage.Map == null)
+            {
+                continue;
+            }
+
+            Map map = cage.Map;
+            foreach (IntVec3 cell in GenAdj.CellsAdjacent8Way(cage))
+            {
+                if (!cell.InBounds(map))
+                {
+                    continue;
+                }
+
+                foreach (Thing thing in cell.GetThingList(map))
+                {
+                    if (thing is Building_ChickenStasisGenerator generator
+                        && generator.IsHoldingStasis)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Floods the map's cages into connected components once, so every later
      * lookup is a dictionary hit instead of a fresh adjacency scan.
      */
@@ -506,6 +547,8 @@ public static class CageNetwork
      * starving clock and per-member stores.
      * Every live member contributes its birds' demand; the cage runs whether
      * or not it is roofed.
+     * A powered stasis generator attached to the cluster freezes that work:
+     * the clock advances, but age, feed, eggs, waste, and toxic buildup do not.
      */
     public static void SettleCluster(IReadOnlyList<Building_ChickenBatteryCage> cluster, int now)
     {
@@ -538,6 +581,27 @@ public static class CageNetwork
         SetSettledAt(cluster, now);
         if (elapsed <= 0)
         {
+            return;
+        }
+
+        // The field is on for this whole interval. Hold every hen at the age
+        // she had when the interval began, and do not bill feed, eggs, manure,
+        // or toxic buildup. The developer simulator must not rewrite entry
+        // ticks: it previews on a temporary clock and then discards that clock.
+        if (StasisActive(cluster))
+        {
+            if (!AnySimulating(cluster))
+            {
+                foreach (Building_ChickenBatteryCage cage in cluster)
+                {
+                    if (Alive(cage))
+                    {
+                        cage.FreezeBiologicalAges(last, now);
+                        cage.ParkEggClock(now);
+                    }
+                }
+            }
+
             return;
         }
 
@@ -584,6 +648,19 @@ public static class CageNetwork
         // same rate and the cluster moves as one flock.
         AccrueManure(cluster, last, elapsed);
         UpdateToxicBuildup(cluster, wasteAtStart, birds, elapsed);
+    }
+
+    static bool AnySimulating(IReadOnlyList<Building_ChickenBatteryCage> cluster)
+    {
+        foreach (Building_ChickenBatteryCage cage in cluster)
+        {
+            if (Alive(cage) && cage.IsSimulating)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     static int WorstStarvingTicks(IReadOnlyList<Building_ChickenBatteryCage> cluster)
