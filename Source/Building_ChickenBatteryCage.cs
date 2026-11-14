@@ -1162,9 +1162,14 @@ public class Building_ChickenBatteryCage : Building
             sb.AppendLine("ChickenBatteryCage.Inspect.Unroofed".Translate(daysLeft));
         }
 
-        if (CageNetwork.StasisActive(cluster))
+        int timeScale = CageNetwork.TimeScale(cluster);
+        if (timeScale == CageTimeScaleMath.StasisScale)
         {
             sb.AppendLine("ChickenBatteryCage.Inspect.Stasis".Translate());
+        }
+        else if (timeScale != CageTimeScaleMath.NormalScale)
+        {
+            sb.AppendLine("ChickenBatteryCage.Inspect.TimeScale".Translate(timeScale));
         }
 
         int clusterChickens = CageNetwork.ChickenCount(cluster);
@@ -2021,22 +2026,25 @@ public class Building_ChickenBatteryCage : Building
     }
 
     /// Accrues exposure before nutrition settlement or population changes.
-    internal void AccumulateMortality(int fromTick, int now, double starvingDaysAtStart)
+    internal void AccumulateMortality(
+        int fromTick, int now, double starvingDaysAtStart, int scale)
     {
         float lifeExpectancy = ResolveLifeExpectancyYears();
         foreach (CagedChickenRecord record in chickens)
         {
             int start = CageMortalityMath.ExposureStartTick(fromTick, record.enteredAtGameTick);
+            int ticks = CageTimeScaleMath.ScaleTicks(now - start, scale);
+            long offsetTicks = CageTimeScaleMath.ScaleTicks((long)(start - fromTick), scale);
             record.mortalityExposure += CageMortalityMath.CombinedExposureOverTicks(
                 record.BiologicalAgeTicksAt(start), lifeExpectancy,
-                starvingDaysAtStart + (start - fromTick) / (double)CagedChickenMath.TicksPerDay,
-                now - start);
+                starvingDaysAtStart + offsetTicks / (double)CagedChickenMath.TicksPerDay,
+                ticks);
 
             // Toxic exposure is integrated over each settlement interval too,
             // so cleaning or recovering mid-window cannot re-rate the whole
             // mortality window from its final severity.
             record.mortalityExposure += CageWasteMath.ToxicExposureOverTicks(
-                toxicBuildup, now - start);
+                toxicBuildup, ticks);
         }
     }
 
@@ -2075,6 +2083,30 @@ public class Building_ChickenBatteryCage : Building
         }
     }
 
+    /**
+     * Advances every housed hen's biological clock by a multiple of the
+     * settled interval, then rebases the record on the settled tick. Rebasing
+     * keeps the next interval exact and keeps a newcomer from being charged
+     * for time before she entered the cage.
+     */
+    internal void ScaleBiologicalAges(int intervalStart, int now, int scale)
+    {
+        if (chickens == null || chickens.Count == 0)
+        {
+            return;
+        }
+
+        foreach (CagedChickenRecord record in chickens)
+        {
+            int start = CageMortalityMath.ExposureStartTick(
+                intervalStart, record.enteredAtGameTick);
+            long ageAtStart = record.BiologicalAgeTicksAt(start);
+            record.biologicalAgeTicksAtEntry = ageAtStart
+                + CageTimeScaleMath.ScaleTicks((long)(now - start), scale);
+            record.enteredAtGameTick = now;
+        }
+    }
+
     /// Marks the egg clock settled without crediting eggs, so a stasis interval
     /// is not laid all at once when the field drops.
     internal void ParkEggClock(int now)
@@ -2105,7 +2137,8 @@ public class Building_ChickenBatteryCage : Building
 
         int elapsed = now - eggCheckedAtTick;
         eggCheckedAtTick = now;
-        ApplyEggProductionElapsed(elapsed);
+        int scale = CageNetwork.TimeScale(CageNetwork.Cluster(this));
+        ApplyEggProductionElapsed(CageTimeScaleMath.ScaleTicks(elapsed, scale));
     }
 
     /**

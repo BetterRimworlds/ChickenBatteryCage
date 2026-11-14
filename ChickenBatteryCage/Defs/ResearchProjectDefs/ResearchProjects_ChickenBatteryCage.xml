@@ -29,7 +29,7 @@
 	<ResearchProjectDef>
 		<defName>ChickenStasis</defName>
 		<label>Chicken Stasis</label>
-		<description>A glitterworld field that holds a whole battery-cage network in suspension. While a powered chicken stasis generator is attached to a network, the hens stop aging, eating, laying, and producing waste, and the flock becomes a chicken bank. Build the generator from a battery cage's action menu; it is not listed in the architect menu.</description>
+		<description>A glitterworld field that drives a whole battery-cage network's clock. While a powered chicken stasis generator is attached to a network, its time field runs from 0x stasis, where hens stop aging, eating, laying, and producing waste, through ordinary game time at 1x, up to 24x, where one in-game hour carries a whole day of flock life. Build the generator from a battery cage's action menu; it is not listed in the architect menu.</description>
 		<baseCost>1500</baseCost>
 		<techLevel>Ultra</techLevel>
 		<prerequisites>

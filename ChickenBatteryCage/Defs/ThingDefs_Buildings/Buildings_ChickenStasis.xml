@@ -3,7 +3,7 @@
 	<ThingDef ParentName="BuildingBase">
 		<defName>ChickenStasisGenerator</defName>
 		<label>chicken stasis generator</label>
-		<description>A one-cell glitterworld machine that holds an attached battery-cage network in suspension. It must touch a battery cage by an edge or a corner, and it is built from that cage's action menu rather than the architect menu. While it is switched on and powered, every hen in the network stops aging, eating, laying, and producing waste. The flock becomes a chicken bank until the field is switched off. Draws 200 W.</description>
+		<description>A one-cell glitterworld machine that drives an attached battery-cage network's clock. It must touch a battery cage by an edge or a corner, and it is built from that cage's action menu rather than the architect menu. While it is switched on and powered, its time field ranges from 0x, which holds every hen still, through ordinary game time at 1x, up to 24x, where one in-game hour carries a whole day of flock aging, feeding, laying, waste, and mortality. Draws 200 W.</description>
 		<thingClass>BetterRimworlds.ChickenBatteryCage.Building_ChickenStasisGenerator</thingClass>
 		<graphicData>
 			<texPath>Things/Building/ChickenStasis/ChickenStasisGenerator</texPath>

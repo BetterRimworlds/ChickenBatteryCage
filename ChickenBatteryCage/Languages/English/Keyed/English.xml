@@ -89,10 +89,18 @@
   <ChickenBatteryCage.PenIntake.Title>Pen intake age limits</ChickenBatteryCage.PenIntake.Title>
   <ChickenBatteryCage.PenIntake.Description>Applies to all animals allowed by this pen marker. Handlers will not bring in animals above the limit. Animals already inside stay; aging does not trigger relocation. Species permissions still apply.</ChickenBatteryCage.PenIntake.Description>
 	<ChickenBatteryCage.Inspect.Stasis>Stasis: on</ChickenBatteryCage.Inspect.Stasis>
+	<ChickenBatteryCage.Inspect.TimeScale>Time field: {0}x</ChickenBatteryCage.Inspect.TimeScale>
 	<ChickenBatteryCage.Gizmo.BuildStasis>Build stasis generator</ChickenBatteryCage.Gizmo.BuildStasis>
-	<ChickenBatteryCage.Gizmo.BuildStasisDesc>Place a chicken stasis generator touching this cage network. While the generator is powered, every hen in the network stops aging, eating, laying, and producing waste.</ChickenBatteryCage.Gizmo.BuildStasisDesc>
+	<ChickenBatteryCage.Gizmo.BuildStasisDesc>Place a chicken stasis generator touching this cage network. While the generator is powered, it drives every hen in the network from stasis at 0x up to 24x.</ChickenBatteryCage.Gizmo.BuildStasisDesc>
+	<ChickenBatteryCage.Gizmo.TimeScale>Time field: {0}x</ChickenBatteryCage.Gizmo.TimeScale>
+	<ChickenBatteryCage.Gizmo.TimeScaleDesc>Set the speed of the attached cage network, from 0x stasis to 24x. At 24x one in-game hour carries a whole day of flock aging, feeding, laying, waste, and mortality.</ChickenBatteryCage.Gizmo.TimeScaleDesc>
 	<ChickenBatteryCage.Stasis.MustTouchCage>A chicken stasis generator must touch a battery cage by an edge or a corner.</ChickenBatteryCage.Stasis.MustTouchCage>
-	<ChickenBatteryCage.Stasis.Holding>Stasis field: holding the attached cage network.</ChickenBatteryCage.Stasis.Holding>
-	<ChickenBatteryCage.Stasis.Idle>Stasis field: off. The attached cages are running normally.</ChickenBatteryCage.Stasis.Idle>
+	<ChickenBatteryCage.Stasis.Holding>Stasis field: holding the attached cage network at 0x.</ChickenBatteryCage.Stasis.Holding>
+	<ChickenBatteryCage.Stasis.Idle>Stasis field: off. The attached cages are running at ordinary speed.</ChickenBatteryCage.Stasis.Idle>
 	<ChickenBatteryCage.Stasis.Unattached>Stasis field: not attached to a battery cage.</ChickenBatteryCage.Stasis.Unattached>
+	<ChickenBatteryCage.Stasis.Running>Time field: running the attached cage network at {0}x.</ChickenBatteryCage.Stasis.Running>
+	<ChickenBatteryCage.TimeScale.Title>Chicken time scale</ChickenBatteryCage.TimeScale.Title>
+	<ChickenBatteryCage.TimeScale.Description>The field sets how fast the attached cage network lives. At 0x the flock is held in stasis. At 1x it keeps ordinary game time. Higher settings multiply aging, feed use, laying, waste, and mortality together.</ChickenBatteryCage.TimeScale.Description>
+	<ChickenBatteryCage.TimeScale.Current>Current setting: {0}x</ChickenBatteryCage.TimeScale.Current>
+	<ChickenBatteryCage.TimeScale.Hint>At 24x a day of flock life passes every in-game hour. The cages still consume feed at the accelerated rate, so keep the store stocked or the flock will starve faster too.</ChickenBatteryCage.TimeScale.Hint>
 </LanguageData>
