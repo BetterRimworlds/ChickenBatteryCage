@@ -24,7 +24,8 @@ namespace BetterRimworlds.ChickenBatteryCage;
  * that uses the outdoor temperature, and only over improvable ground. One pack
  * leaves the stack every eight days, or every four days in rain or snow. A
  * shelf never starts it; constructed floors preserve their surface while the
- * ground underneath improves. Natural rock roofs prevent spreading altogether.
+ * ground underneath improves. Mineable rock prevents spreading altogether;
+ * roofs do not.
  * In constructed rooms, a grower can spread it manually. At freezing or below the
  * clock also waits. There is no food-rot timer. Hit-point deterioration is the
  * wastepack's own rate, and any damage that destroys the stack — wear, fire, a

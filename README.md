@@ -107,8 +107,9 @@ natural cave stone become stony soil, stony soil becomes lichen-covered soil,
 marshy soil becomes stony soil, lichen-covered soil becomes soil, and soil
 becomes rich soil. Any other natural ground converts too: mud dries straight to
 soil, and ground with no succession of its own becomes stony soil first. Only
-smoothed floors, built floors, bridges, water, and buildings are never touched,
-and natural rock walls block the spread exactly as they block pollution.
+smoothed floors, built floors, bridges, water, and mineable rock are never
+changed. Natural and constructed roofs do not block the spread, and neither do
+other buildings.
 
 For scale, a hundred hens make enough fertilizer in a year — about 3,150 packs
 on average — to improve roughly **6,300 cells**: a genuine terraforming project

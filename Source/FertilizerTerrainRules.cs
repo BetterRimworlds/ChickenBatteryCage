@@ -27,8 +27,8 @@ namespace BetterRimworlds.ChickenBatteryCage;
  * Any other natural ground also qualifies. A terrain with its own driesTo
  * target follows that (mud dries to soil); anything else becomes stony soil and
  * joins the normal progression. Floors and foundations are preserved while
- * their underlying ground is treated; water remains unchanged. Natural rock
- * roofs block the spread, but constructed roofs and buildings do not.
+ * their underlying ground is treated; water remains unchanged. Mineable rock
+ * blocks the spread, but roofs and other buildings do not.
  *
  * The table keys on defName so it is easy to extend with future progressions
  * without touching the spread algorithm. A rough stone terrain is recognized by
@@ -160,15 +160,18 @@ public static class FertilizerTerrainRules
      * so testing that flag alone would reject the most common underground
      * floor. Floors — smoothed or built — water, and foundations never qualify
      * themselves; the map adapter checks the ground beneath coverings instead.
+     * A cell holding mineable rock never qualifies, even when its buried
+     * terrain would otherwise be convertible.
      */
     public static bool CanConvert(
         string defName,
         bool natural,
         bool isWater,
         bool isFoundation,
-        bool isFloor)
+        bool isFloor,
+        bool isMineableRock = false)
     {
-        if (isWater || isFoundation || isFloor || IsImproved(defName))
+        if (isMineableRock || isWater || isFoundation || isFloor || IsImproved(defName))
         {
             return false;
         }
@@ -179,15 +182,21 @@ public static class FertilizerTerrainRules
     /**
      * True when a pack sitting on this terrain can start or continue a fertile
      * patch. Finished ground anchors a patch too, so the spread can flood
-     * through it to reach poorer ground beyond.
+     * through it to reach poorer ground beyond; mineable rock never anchors.
      */
     public static bool AnchorsSpread(
         string defName,
         bool natural,
         bool isWater,
         bool isFoundation,
-        bool isFloor)
+        bool isFloor,
+        bool isMineableRock = false)
     {
+        if (isMineableRock)
+        {
+            return false;
+        }
+
         return IsImproved(defName)
             || CanConvert(defName, natural, isWater, isFoundation, isFloor);
     }

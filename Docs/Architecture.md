@@ -169,8 +169,9 @@ lichen-covered soil to soil to rich soil, marshy soil to stony soil, and the
 game's own generated rough stone to stony soil. Any other natural ground is
 convertible too, following its own `driesTo` target when it has one (mud dries
 to soil) and otherwise becoming stony soil first. Smoothed floors, built
-floors, bridges, and water are excluded, and any building edifice — natural
-rock wall or player structure — blocks the spread.
+floors, bridges, and water are excluded. Mineable rock — unmined natural rock
+walls, ore veins, and collapsed rock — blocks the spread, but roofs and other
+buildings do not.
 
 ### Toxic Buildup
 

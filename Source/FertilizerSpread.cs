@@ -24,7 +24,7 @@ namespace BetterRimworlds.ChickenBatteryCage;
  * class supplies the three things that need a live map:
  *
  *   - the improved/can-improve predicates, taken from the terrain table and the
- *     block on natural rock roofs;
+ *     block on mineable rock;
  *   - the Perlin-noise score, copied from PollutionUtility.PollutionCellComparer
  *     so the patch is irregular exactly the way players recognize from
  *     pollution; and
@@ -92,7 +92,7 @@ public static class FertilizerSpread
     /// through these cells to reach the poor ground beyond them.
     public static bool IsImprovedCell(IntVec3 cell, Map map)
     {
-        if (map == null || !cell.InBounds(map) || HasNaturalRoof(cell, map))
+        if (map == null || !cell.InBounds(map) || HasMineableRock(cell, map))
         {
             return false;
         }
@@ -102,13 +102,14 @@ public static class FertilizerSpread
     }
 
     /**
-     * True when a cell has ground fertilizer may improve. Floors, buildings,
-     * and constructed roofs do not block treatment of the ground underneath.
-     * Natural rock roofs block both treatment and traversal, even on rich soil.
+     * True when a cell has ground fertilizer may improve. Floors, other
+     * buildings, and roofs do not block treatment of the ground underneath.
+     * Mineable rock — unmined walls, ore veins, collapsed rock, and smoothed
+     * rock walls — blocks both treatment and traversal.
      */
     public static bool CanImproveCell(IntVec3 cell, Map map)
     {
-        if (map == null || !cell.InBounds(map) || HasNaturalRoof(cell, map))
+        if (map == null || !cell.InBounds(map))
         {
             return false;
         }
@@ -120,7 +121,8 @@ public static class FertilizerSpread
                 terrain.natural,
                 terrain.IsWater,
                 terrain.isFoundation,
-                terrain.IsFloor))
+                terrain.IsFloor,
+                HasMineableRock(cell, map)))
         {
             return false;
         }
@@ -134,10 +136,12 @@ public static class FertilizerSpread
         return map.terrainGrid.UnderTerrainAt(cell) ?? cell.GetTerrain(map);
     }
 
-    static bool HasNaturalRoof(IntVec3 cell, Map map)
+    /// True for any mineable edifice: a natural rock wall, an ore vein, or
+    /// collapsed rock. These cells keep their terrain and block the spread.
+    static bool HasMineableRock(IntVec3 cell, Map map)
     {
-        RoofDef roof = map.roofGrid.RoofAt(cell);
-        return roof != null && roof.isNatural;
+        Building edifice = cell.GetEdifice(map);
+        return edifice != null && edifice.def.mineable;
     }
 
     /// The terrain a cell would become, or null when it cannot be improved.

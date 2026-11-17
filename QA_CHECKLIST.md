@@ -204,9 +204,10 @@ style terrain improvement, and virtualized Toxic Buildup.*
       pollution patch the same number of wastepacks would make.
 - [ ] Any other natural ground converts too: mud → soil directly, and natural
       ground with no succession of its own → stony soil first.
-- [ ] Smoothed floors, built floors, bridges, water, and buildings are never
-      replaced; natural rock walls block the spread exactly as they block
-      pollution.
+- [ ] Smoothed floors, built floors, bridges, water, and mineable rock are never
+      changed; roofs and other buildings do not block the spread.
+- [ ] Mined-out rough stone under an overhead mountain can be improved; an
+      unmined rock wall or ore vein keeps its terrain.
 - [ ] Ground that is already rich soil or riverbank is left alone rather than
       re-improved.
 - [ ] Fertilizer never creates pollution, tox gas, or wastepack infestations.

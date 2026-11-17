@@ -83,6 +83,25 @@ public class FertilizerTerrainRulesTests
     }
 
     [Test]
+    public void MineableRockKeepsItsTerrainEvenWhenTheGroundBeneathWouldConvert()
+    {
+        Assert.IsFalse(FertilizerTerrainRules.CanConvert(
+            "Granite_Rough",
+            natural: true,
+            isWater: false,
+            isFoundation: false,
+            isFloor: false,
+            isMineableRock: true));
+        Assert.IsFalse(FertilizerTerrainRules.CanConvert(
+            "Granite_RoughHewn",
+            natural: false,
+            isWater: false,
+            isFoundation: false,
+            isFloor: false,
+            isMineableRock: true));
+    }
+
+    [Test]
     public void AnyNaturalGroundQualifiesAndUnlistedGroundFallsBackToGravel()
     {
         Assert.IsTrue(FertilizerTerrainRules.CanConvert(
@@ -180,6 +199,12 @@ public class FertilizerTerrainRulesTests
             "Sandstone_Smooth", natural: false, isWater: false, isFoundation: false, isFloor: true));
         Assert.IsFalse(FertilizerTerrainRules.AnchorsSpread(
             "WaterDeep", natural: true, isWater: true, isFoundation: false, isFloor: false));
+        Assert.IsFalse(FertilizerTerrainRules.AnchorsSpread(
+            "Granite_Rough", natural: true, isWater: false, isFoundation: false, isFloor: false,
+            isMineableRock: true));
+        Assert.IsFalse(FertilizerTerrainRules.AnchorsSpread(
+            "SoilRich", natural: true, isWater: false, isFoundation: false, isFloor: false,
+            isMineableRock: true));
     }
 
     [Test]
