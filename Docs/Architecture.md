@@ -140,10 +140,12 @@ only while the pack's room uses the outdoor temperature and the pack sits on
 terrain the spread can grow from: eight days, or four in rain or snow (the
 weather rain rate above 0.1). Indoors the clock does not advance.
 `WorkGiver_SpreadFertilizer` lets a grower spend a short Growing job to
-dissolve a whole outdoor stack on natural ground immediately. An indoor pack,
-including one under a mountain roof, is offered only when the player orders
-the work. A constructed floor or a shelf does not advance the clock and is not a
-work target, so stored packs are not consumed. At or below 0°C the clock pauses. The def's deterioration rate is 4,
+dissolve a whole stack stored in an outdoor stockpile immediately. A loose
+pack is hauled into storage first, so it is not spread where it was dropped.
+A pack that is not in an outdoor stockpile — loose or indoors, including under
+a mountain roof — is offered only when the player orders the work. A shelf does
+not advance the clock and is not a work target, so packs kept on shelves are
+not consumed. At or below 0°C the clock pauses. The def's deterioration rate is 4,
 with the default 100 hit points, so vanilla wear can still destroy the stack;
 lethal damage improves the ground for every pack left in it and then lets the
 damage remove the thing. Each dissolved pack strikes six cells, and a cell

@@ -17,9 +17,9 @@ using Verse.AI;
 namespace BetterRimworlds.ChickenBatteryCage;
 
 /**
- * A grower walks to a fertilizer pack on natural ground and spreads the whole
- * stack into the soil immediately, instead of leaving the eight-day clock to
- * dissolve it one pack at a time.
+ * A grower walks to a fertilizer pack stored in an outdoor stockpile and
+ * spreads the whole stack into the soil immediately, instead of leaving the
+ * eight-day clock to dissolve it one pack at a time.
  */
 public class JobDriver_SpreadFertilizer : JobDriver
 {

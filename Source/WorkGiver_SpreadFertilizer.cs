@@ -17,9 +17,10 @@ using Verse.AI;
 namespace BetterRimworlds.ChickenBatteryCage;
 
 /**
- * Offers a fertilizer pack on natural ground so a grower can spread the whole
- * stack. Packs on a floor or a shelf are storage and are never offered. An
- * indoor pack is left alone unless the player orders the work by hand.
+ * Offers a fertilizer pack stored in an outdoor stockpile so a grower can
+ * spread the whole stack. A loose pack, or one in an indoor stockpile, is not
+ * automatic work: it is hauled or kept first. A player can still order any
+ * spreadable pack spread by hand.
  */
 public class WorkGiver_SpreadFertilizer : WorkGiver_Scanner
 {
@@ -32,21 +33,16 @@ public class WorkGiver_SpreadFertilizer : WorkGiver_Scanner
 
     public override bool ShouldSkip(Pawn pawn, bool forced)
     {
-        List<Thing> packs = pawn.Map.listerThings.ThingsOfDef(ChickenBatteryCageDefOf.CBC_FertilizerPack);
-        if (packs.Count == 0)
-        {
-            return true;
-        }
-
         if (forced)
         {
             return false;
         }
 
+        List<Thing> packs = pawn.Map.listerThings.ThingsOfDef(ChickenBatteryCageDefOf.CBC_FertilizerPack);
         for (int i = 0; i < packs.Count; i++)
         {
             CompFertilizerDissolution comp = packs[i].TryGetComp<CompFertilizerDissolution>();
-            if (comp != null && comp.CanBeSpread && comp.IsOutdoors)
+            if (comp != null && comp.CanBeSpread && InOutdoorStockpile(packs[i], comp))
             {
                 return false;
             }
@@ -68,9 +64,11 @@ public class WorkGiver_SpreadFertilizer : WorkGiver_Scanner
             return false;
         }
 
-        // Indoor packs do not dissolve on their own. A colonist spreads one
-        // only when the player selects the order.
-        if (!forced && !comp.IsOutdoors)
+        // Automatic work is limited to packs already stored in an outdoor
+        // stockpile. A loose pack is hauled into storage first, and an indoor
+        // stockpile keeps its packs. A player's order still spreads any
+        // spreadable pack by hand.
+        if (!forced && !InOutdoorStockpile(t, comp))
         {
             return false;
         }
@@ -101,5 +99,29 @@ public class WorkGiver_SpreadFertilizer : WorkGiver_Scanner
         Job job = JobMaker.MakeJob(ChickenBatteryCageDefOf.CBC_SpreadFertilizer, t);
         job.count = t.stackCount;
         return job;
+    }
+
+    /// True when the pack sits in an outdoor-temperature stockpile zone that
+    /// still accepts it. A shelf is a building, not a stockpile zone, so it
+    /// never qualifies; neither does a stockpile inside a room that uses
+    /// indoor temperature. A pack left in a stockpile whose filter no longer
+    /// accepts it is waiting to be hauled, not stored, and is not spread.
+    static bool InOutdoorStockpile(Thing pack, CompFertilizerDissolution comp)
+    {
+        if (pack == null || comp == null || !comp.IsOutdoors || !pack.Spawned)
+        {
+            return false;
+        }
+
+        Map map = pack.MapHeld;
+        if (map == null)
+        {
+            return false;
+        }
+
+        SlotGroup group = pack.PositionHeld.GetSlotGroup(map);
+        return group != null
+            && group.parent is Zone_Stockpile stockpile
+            && stockpile.Accepts(pack);
     }
 }

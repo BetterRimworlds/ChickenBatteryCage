@@ -47,7 +47,7 @@ public static class FertilizerFastDecompositionStartup
         }
 
         def.description +=
-            "\n\nThis development build dissolves one pack per day on natural ground outdoors, or every twelve hours in rain or snow. Indoors it does not dissolve on its own. A floor or shelf does not dissolve it. Freezing stops it.";
+            "\n\nThis development build dissolves one pack per day on natural ground outdoors, or every twelve hours in rain or snow. Indoors it does not dissolve on its own. A shelf does not dissolve it. Freezing stops it.";
     }
 }
 #endif

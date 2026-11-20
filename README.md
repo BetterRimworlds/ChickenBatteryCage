@@ -87,13 +87,15 @@ Fertilizer packs are the beneficial inverse of vanilla toxic wastepacks. They
 use the same dissolution clock and the same deterioration rate, and each pack
 stacks **75 to a tile**. **One pack dissolves at a time** on natural ground: every
 eight days on natural ground, or every four days in the rain or snow. Indoors
-it does not dissolve on its own. A grower spreads an outdoor stack on natural
-ground after sowing, the whole stack at once. An indoor pack, including one
-on the rough stone of an underground base, is never spread unless you order
-it: right-click the pack and choose spread fertilizer. On a constructed floor
-or a shelf the clock waits and growers will not spread it. Freezing stops the
-clock and keeps its progress. They produce no pollution, no tox gas, and no
-infestations.
+it does not dissolve on its own. A grower automatically spreads only a stack
+**stored in an outdoor stockpile**, the whole stack at once; a loose stack
+dropped on the ground is hauled into storage first. A pack in an indoor
+stockpile, including one on the rough stone of an underground base, is never
+spread automatically; right-click the pack and choose spread fertilizer to
+spread it by hand. A shelf keeps a pack off the ground and out of the weather,
+so its clock waits and growers will not spread it. Freezing stops the clock and
+keeps its progress.
+They produce no pollution, no tox gas, and no infestations.
 
 If the stack deteriorates or is otherwise destroyed, every pack still in it
 improves the ground at once, the same way a destroyed wastepack pollutes for

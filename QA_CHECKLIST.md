@@ -178,21 +178,23 @@ style terrain improvement, and virtualized Toxic Buildup.*
       and uses a distinct custom texture rather than vanilla art.
 - [ ] Outdoors, a pack dissolves one at a time on natural ground: every
       **eight days**, or every **four days** in rain or snow. Indoors it does
-      not dissolve on its own, even on rough cave stone. On a constructed floor
-      or a shelf it does not dissolve. Freezing stops the outdoor clock.
-- [ ] A grower spreads an outdoor stack on natural ground after sowing, the
-      whole stack at once. An indoor pack, including one on an underground
-      cave floor, is never taken up on its own. Right-click that pack and
-      choose **spread fertilizer** to order it. Packs on a floor or a shelf
-      are not offered. The work takes a few seconds and improves the ground
-      for every pack in the stack, the same way the outdoor clock does for one.
+      not dissolve on its own, even on rough cave stone. On a shelf it does not
+      dissolve. Freezing stops the outdoor clock.
+- [ ] A grower automatically spreads only a stack stored in an **outdoor
+      stockpile**, the whole stack at once. A loose stack dropped on the ground
+      is hauled into storage first and is not spread where it landed. A pack in
+      an indoor stockpile, including one on an underground cave floor, is never
+      taken up on its own. Right-click any spreadable pack and choose **spread
+      fertilizer** to order it by hand. Packs on a shelf are not offered. The
+      work takes a few seconds and improves the ground for every pack in the
+      stack, the same way the outdoor clock does for one.
 - [ ] Deterioration matches a wastepack (rate 4, 100 hit points). Destroying
       the stack by wear or any other damage fertilizes the ground for every
       pack still in it, then the stack is gone.
 - [ ] The inspect line says how long until the next pack, and notes rain when
       it applies. An indoor pack says it will not dissolve on its own. A pack
-      on a floor or shelf says it is stored. A frozen outdoor pack on natural
-      ground says it will not dissolve.
+      on a shelf says it is stored. A frozen outdoor pack on natural ground says
+      it will not dissolve.
 - [ ] Each dissolved pack **strikes six** nearby natural cells, growing an
       irregular patch outward from the pack, not six cells chosen independently.
       A cell changes only after three strikes, so a pack nets about two
