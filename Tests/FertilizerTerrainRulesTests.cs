@@ -39,9 +39,9 @@ public class FertilizerTerrainRulesTests
     }
 
     [Test]
-    public void MossyTerrainBecomesSoil()
+    public void MossyTerrainBecomesMarshyTerrain()
     {
-        Assert.AreEqual(FertilizerTerrainRules.Soil, FertilizerTerrainRules.TargetFor("MossyTerrain"));
+        Assert.AreEqual("MarshyTerrain", FertilizerTerrainRules.TargetFor("MossyTerrain"));
     }
 
     [Test]
@@ -51,9 +51,9 @@ public class FertilizerTerrainRulesTests
     }
 
     [Test]
-    public void MarshyTerrainBecomesGravel()
+    public void MarshyTerrainBecomesSoil()
     {
-        Assert.AreEqual(FertilizerTerrainRules.Gravel, FertilizerTerrainRules.TargetFor("MarshyTerrain"));
+        Assert.AreEqual(FertilizerTerrainRules.Soil, FertilizerTerrainRules.TargetFor("MarshyTerrain"));
     }
 
     [Test]

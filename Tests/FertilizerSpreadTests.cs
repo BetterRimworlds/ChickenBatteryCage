@@ -141,7 +141,8 @@ public class FertilizerSpreadTests
             (x, z) => x >= 0 && x < terrain.Length && z == 0,
             (x, z) => FertilizerTerrainRules.IsImproved(terrain[x]),
             (x, z) => !FertilizerTerrainRules.IsImproved(terrain[x]),
-            (x, z) => FertilizerTerrainRules.SpreadScore(x, terrain[x]),
+            (x, z) => FertilizerTerrainRules.SpreadScore(
+                x, 0, 0, FertilizerTerrainRules.TargetForConvertible(terrain[x], null)),
             cell =>
             {
                 if (++hits[cell.X] == 3)
@@ -165,7 +166,8 @@ public class FertilizerSpreadTests
             (x, z) => x >= 0 && x < terrain.Length && z == 0,
             (x, z) => false,
             (x, z) => true,
-            (x, z) => FertilizerTerrainRules.SpreadScore(x, terrain[x]),
+            (x, z) => FertilizerTerrainRules.SpreadScore(
+                x, 0, 0, FertilizerTerrainRules.TargetForConvertible(terrain[x], null)),
             cell =>
             {
                 if (++hits == 3)
@@ -191,7 +193,8 @@ public class FertilizerSpreadTests
             (x, z) => x >= 0 && x < terrain.Length && z == 0,
             (x, z) => FertilizerTerrainRules.IsImproved(terrain[x]),
             (x, z) => !FertilizerTerrainRules.IsImproved(terrain[x]),
-            (x, z) => FertilizerTerrainRules.SpreadScore(x, terrain[x]),
+            (x, z) => FertilizerTerrainRules.SpreadScore(
+                x, 0, 0, FertilizerTerrainRules.TargetForConvertible(terrain[x], null)),
             cell =>
             {
                 if (FertilizerChargeMath.ApplyHit(charges[cell.X], out int next))
@@ -201,20 +204,20 @@ public class FertilizerSpreadTests
                 charges[cell.X] = next;
             });
 
-        Assert.AreEqual("SoilRich", terrain[0], "the center must mature despite distant sand");
+        Assert.AreEqual("MossyTerrain", terrain[0],
+            "band penalties should advance poor outer grades before further enriching the center");
         Assert.AreEqual("Sand", terrain[99], "remote sand must not prevent a local gradient");
-        bool hasSoil = false;
         bool hasGravel = false;
         for (int x = 1; x < terrain.Length; x++)
         {
-            hasSoil |= terrain[x] == "Soil";
             hasGravel |= terrain[x] == "Gravel";
             Assert.GreaterOrEqual(
-                FertilizerTerrainRules.SpreadScore(0, terrain[x]),
-                FertilizerTerrainRules.SpreadScore(0, terrain[x - 1]),
+                FertilizerTerrainRules.SpreadScore(
+                    0, 0, 0, FertilizerTerrainRules.TargetForConvertible(terrain[x], null)),
+                FertilizerTerrainRules.SpreadScore(
+                    0, 0, 0, FertilizerTerrainRules.TargetForConvertible(terrain[x - 1], null)),
                 "fertility should decrease outward");
         }
-        Assert.IsTrue(hasSoil, "the gradient must include ordinary soil");
         Assert.IsTrue(hasGravel, "the gradient must include poorer intermediate ground");
     }
 

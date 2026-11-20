@@ -93,7 +93,7 @@ public static class FertilizerSpreadMath
         Func<int, int, bool> inBounds,
         Func<int, int, bool> isImproved,
         Func<int, int, bool> canImprove,
-        Func<int, int, float> score,
+        Func<int, int, double> score,
         Action<Cell> onImproved = null)
     {
         return GrowMany(root, count, 1, inBounds, isImproved, canImprove, score, onImproved);
@@ -108,7 +108,7 @@ public static class FertilizerSpreadMath
         Func<int, int, bool> inBounds,
         Func<int, int, bool> isImproved,
         Func<int, int, bool> canImprove,
-        Func<int, int, float> score,
+        Func<int, int, double> score,
         Action<Cell> onImproved = null,
         Func<int, int, int> priority = null)
     {
@@ -188,16 +188,16 @@ public static class FertilizerSpreadMath
      */
     sealed class ScoreQueue
     {
-        readonly List<(Cell cell, float score, long order, int priority)> heap =
-            new List<(Cell, float, long, int)>();
+        readonly List<(Cell cell, double score, long order, int priority)> heap =
+            new List<(Cell, double, long, int)>();
 
-        readonly Func<int, int, float> score;
+        readonly Func<int, int, double> score;
         readonly Func<int, int, int> priority;
         long nextOrder;
 
-        public ScoreQueue(Func<int, int, float> score, Func<int, int, int> priority)
+        public ScoreQueue(Func<int, int, double> score, Func<int, int, int> priority)
         {
-            this.score = score ?? ((_, _) => 0f);
+            this.score = score ?? ((_, _) => 0.0);
             this.priority = priority ?? ((_, _) => 0);
         }
 
@@ -205,7 +205,7 @@ public static class FertilizerSpreadMath
 
         public void Push(Cell cell)
         {
-            float value = score(cell.X, cell.Z);
+            double value = score(cell.X, cell.Z);
             heap.Add((cell, value, nextOrder++, priority(cell.X, cell.Z)));
             SiftUp(heap.Count - 1);
         }
@@ -225,8 +225,8 @@ public static class FertilizerSpreadMath
         }
 
         /// Positive when <paramref name="a"/> outranks <paramref name="b"/>.
-        int Rank((Cell cell, float score, long order, int priority) a,
-            (Cell cell, float score, long order, int priority) b)
+        int Rank((Cell cell, double score, long order, int priority) a,
+            (Cell cell, double score, long order, int priority) b)
         {
             if (a.priority != b.priority)
             {

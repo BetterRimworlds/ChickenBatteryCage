@@ -9,31 +9,15 @@
  * This file is licensed under the MIT License.
  */
 
-using System.Collections.Generic;
+using System;
 
 namespace BetterRimworlds.ChickenBatteryCage;
 
 /**
  * The Verse-free terrain table the fertilizer spread consults.
  *
- * Fertilizer stands for both nutrients and accumulated organic material, so a
- * pack builds a richer layer over poorer natural ground. The progression runs
- * from the barren grounds up toward rich soil:
- *
- *     SoftSand -> Sand -> Gravel -> MossyTerrain -> Soil -> SoilRich
- *     MarshyTerrain -> Gravel
- *     every rough natural stone -> Gravel
- *
- * Any other natural ground also qualifies. A terrain with its own driesTo
- * target follows that (mud dries to soil); anything else becomes stony soil and
- * joins the normal progression. Floors and foundations are preserved while
- * their underlying ground is treated; water remains unchanged. Mineable rock
- * blocks the spread, but roofs and other buildings do not.
- *
- * The table keys on defName so it is easy to extend with future progressions
- * without touching the spread algorithm. A rough stone terrain is recognized by
- * the suffixed names RimWorld's own TerrainDefGenerator_Stone builds for every
- * natural rock, so a modded stone type works without being listed.
+ * Mirrors PoluxKeeper's fertilizer rehabilitation rules, including its target
+ * table, fallback to driesTo/Gravel, and band-based spread priorities.
  */
 public static class FertilizerTerrainRules
 {
@@ -52,61 +36,39 @@ public static class FertilizerTerrainRules
     /// Sand, the step above soft sand.
     public const string Sand = "Sand";
 
-    /// Each completed terrain step costs six cells of effective distance.
-    /// This spreads treatment outward without preventing the center maturing.
-    public static float SpreadScore(float distance, string defName)
-    {
-        int stage;
-        switch (defName)
-        {
-            case Sand: stage = 1; break;
-            case Gravel: stage = 2; break;
-            case MossyTerrain: stage = 3; break;
-            case Soil: stage = 4; break;
-            case SoilRich: stage = 5; break;
-            default: stage = 0; break;
-        }
+    public const int ReferenceSpreadRadius = 87;
 
-        return 1f / (1f + distance + stage * 6f);
+    public static int ReferenceBandRadius(string targetDefName)
+    {
+        switch (targetDefName)
+        {
+            case MossyTerrain: return 57;
+            case "MarshyTerrain": return 37;
+            case Soil: return 23;
+            case SoilRich:
+            case "Riverbank": return 8;
+            default: return ReferenceSpreadRadius;
+        }
     }
 
-    /// Terrains that already count as finished: the spread floods through them
-    /// to reach the poor ground beyond, and never tries to improve them again.
-    static readonly string[] ImprovedDefNames =
+    public static int BandPenalty(string targetDefName)
     {
-        SoilRich,
-        "Riverbank",
-    };
+        return targetDefName == Sand
+            ? 0
+            : 6 + ReferenceSpreadRadius - ReferenceBandRadius(targetDefName);
+    }
 
-    /// Source terrains that can be improved, and the terrain each becomes.
-    static readonly Dictionary<string, string> TransformTargets =
-        new Dictionary<string, string>
-        {
-            { "SoftSand", Sand },
-            { Sand, Gravel },
-            { Gravel, MossyTerrain },
-            { MossyTerrain, Soil },
-            { Soil, SoilRich },
-            { "MarshyTerrain", Gravel },
-        };
+    public static double SpreadScore(int dx, int dz, double variation, string targetDefName)
+    {
+        double clamped = variation < 0.0 ? 0.0 : (variation > 1.0 ? 1.0 : variation);
+        double distance = Math.Sqrt((double)dx * dx + (double)dz * dz) + clamped * 2.0;
+        return 1.0 / (1.0 + distance + BandPenalty(targetDefName));
+    }
 
     /// True when this terrain is already fertile enough to count as improved.
     public static bool IsImproved(string defName)
     {
-        if (string.IsNullOrEmpty(defName))
-        {
-            return false;
-        }
-
-        foreach (string name in ImprovedDefNames)
-        {
-            if (defName == name)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return defName == SoilRich || defName == "Riverbank";
     }
 
     /**
@@ -121,13 +83,17 @@ public static class FertilizerTerrainRules
             return null;
         }
 
-        string target;
-        if (TransformTargets.TryGetValue(defName, out target))
+        switch (defName)
         {
-            return target;
+            case "SoftSand": return Sand;
+            case Sand: return Gravel;
+            case Gravel: return MossyTerrain;
+            case MossyTerrain: return "MarshyTerrain";
+            case "MarshyTerrain": return Soil;
+            case Soil: return SoilRich;
+            default:
+                return IsRoughStone(defName) ? Gravel : null;
         }
-
-        return IsRoughStone(defName) ? Gravel : null;
     }
 
     /**
@@ -138,17 +104,9 @@ public static class FertilizerTerrainRules
     public static string TargetForConvertible(string defName, string driesTo)
     {
         string target = TargetFor(defName);
-        if (target != null)
-        {
+        if (target != null || IsImproved(defName))
             return target;
-        }
-
-        if (IsImproved(defName))
-        {
-            return null;
-        }
-
-        return string.IsNullOrEmpty(driesTo) ? Gravel : driesTo;
+        return !string.IsNullOrEmpty(driesTo) ? driesTo : Gravel;
     }
 
     /**
@@ -171,7 +129,12 @@ public static class FertilizerTerrainRules
         bool isFloor,
         bool isMineableRock = false)
     {
-        if (isMineableRock || isWater || isFoundation || isFloor || IsImproved(defName))
+        if (string.IsNullOrEmpty(defName)
+            || isMineableRock
+            || isWater
+            || isFoundation
+            || isFloor
+            || IsImproved(defName))
         {
             return false;
         }
@@ -206,6 +169,7 @@ public static class FertilizerTerrainRules
     public static bool IsRoughStone(string defName)
     {
         return defName != null
-            && (defName.EndsWith("_Rough") || defName.EndsWith("_RoughHewn"));
+            && (defName.EndsWith("_Rough", StringComparison.Ordinal)
+                || defName.EndsWith("_RoughHewn", StringComparison.Ordinal));
     }
 }

@@ -141,7 +141,7 @@ public static class FertilizerSpread
     static bool HasMineableRock(IntVec3 cell, Map map)
     {
         Building edifice = cell.GetEdifice(map);
-        return edifice != null && edifice.def.mineable;
+        return edifice != null && edifice.def != null && edifice.def.mineable;
     }
 
     /// The terrain a cell would become, or null when it cannot be improved.
@@ -159,7 +159,7 @@ public static class FertilizerSpread
         }
 
         TerrainDef target = DefDatabase<TerrainDef>.GetNamedSilentFail(targetName);
-        return target ?? TerrainDefOf.Soil;
+        return target;
     }
 
     /// Records one pack striking a chosen cell. The terrain changes only when
@@ -194,32 +194,21 @@ public static class FertilizerSpread
         return true;
     }
 
-    /**
-     * Distance dominates globally; poorer terrain wins locally. Bounded noise
-     * gives the gradient an irregular edge without overpowering proximity.
-     */
-    static float Score(IntVec3 root, Map map, ModuleBase noise, IntVec3 cell)
+    /// Uses PoluxKeeper's target band, Euclidean distance, and bounded noise score.
+    static double Score(IntVec3 root, Map map, ModuleBase noise, IntVec3 cell)
     {
         float variation = Math.Max(0f, Math.Min(1f,
             (float)noise.GetValue(cell.x, cell.y, cell.z)));
-        float value = FertilizerTerrainRules.SpreadScore(
-            Distance(root, cell) + variation * PerlinNoiseFactor,
-            GroundAt(cell, map).defName);
-
-        if (MapGenerator.mapBeingGenerated == map)
-        {
-            value *= Distance(cell, MapGenerator.PlayerStartSpot) / map.Size.LengthHorizontal;
-        }
-
-        return value;
-    }
-
-    /// Horizontal distance between two cells. Computed directly so the spread
-    /// does not depend on a grid helper.
-    static float Distance(IntVec3 a, IntVec3 b)
-    {
-        float dx = a.x - b.x;
-        float dz = a.z - b.z;
-        return (float)Math.Sqrt(dx * dx + dz * dz);
+        TerrainDef terrain = GroundAt(cell, map);
+        string target = terrain == null
+            ? null
+            : FertilizerTerrainRules.TargetForConvertible(
+                terrain.defName,
+                terrain.driesTo?.defName);
+        return FertilizerTerrainRules.SpreadScore(
+            cell.x - root.x,
+            cell.z - root.z,
+            variation,
+            target);
     }
 }
