@@ -48,7 +48,21 @@ public static class CageNetwork
     static readonly Dictionary<Map, Dictionary<IReadOnlyList<Building_ChickenBatteryCage>, CageWasteMath.CleaningStatus>>
         cleaningStatusCache = new Dictionary<Map, Dictionary<IReadOnlyList<Building_ChickenBatteryCage>, CageWasteMath.CleaningStatus>>();
 
+    /// Cached time-field membership per cluster. Finding the generators means
+    /// walking twelve neighbouring cells for every member, and
+    /// <see cref="TimeScale"/> is asked several times per cage per rare tick
+    /// (egg accrual, stasis checks, settlement, inspection), so repeating that
+    /// scan made it the hot spot of the whole mod. The membership is tied to
+    /// the same layout window as the clusters and is dropped whenever a cage or
+    /// generator is built, removed, or the layout is rebuilt. Each generator's
+    /// power and dial are still read live, so a breakdown or a flicked switch
+    /// takes effect at once.
+    static readonly Dictionary<Map, Dictionary<IReadOnlyList<Building_ChickenBatteryCage>, List<Building_ChickenStasisGenerator>>>
+        generatorCache = new Dictionary<Map, Dictionary<IReadOnlyList<Building_ChickenBatteryCage>, List<Building_ChickenStasisGenerator>>>();
+
     static readonly List<Building_ChickenBatteryCage> emptyCluster = new List<Building_ChickenBatteryCage>();
+
+    static readonly List<Building_ChickenStasisGenerator> emptyGenerators = new List<Building_ChickenStasisGenerator>();
 
     /// Every battery cage on the map, regardless of adjacency. Used by the
     /// developer tools and profiler, which deliberately span the whole map.
@@ -116,13 +130,66 @@ public static class CageNetwork
      */
     public static int TimeScale(IReadOnlyList<Building_ChickenBatteryCage> cluster)
     {
-        if (cluster == null)
+        if (cluster == null || cluster.Count == 0)
         {
             return CageTimeScaleMath.NormalScale;
         }
 
         bool any = false;
         int scale = CageTimeScaleMath.MinScale;
+        foreach (Building_ChickenStasisGenerator generator in GeneratorsTouching(cluster))
+        {
+            if (!generator.IsFieldOn)
+            {
+                continue;
+            }
+
+            any = true;
+            int candidate = generator.TimeScale;
+            if (candidate > scale)
+            {
+                scale = candidate;
+            }
+        }
+
+        return any ? scale : CageTimeScaleMath.NormalScale;
+    }
+
+    /**
+     * The stasis generators that touch any member of the cluster. Discovered
+     * once per cluster layout rather than on every <see cref="TimeScale"/> call;
+     * a generator that can reach two members by a corner is listed once.
+     */
+    static List<Building_ChickenStasisGenerator> GeneratorsTouching(
+        IReadOnlyList<Building_ChickenBatteryCage> cluster)
+    {
+        Map map = cluster[0]?.Map;
+        if (map == null)
+        {
+            for (int i = 1; i < cluster.Count; i++)
+            {
+                Building_ChickenBatteryCage cage = cluster[i];
+                if (cage != null && !cage.Destroyed && cage.Map != null)
+                {
+                    map = cage.Map;
+                    break;
+                }
+            }
+        }
+
+        if (map == null)
+        {
+            return emptyGenerators;
+        }
+
+        if (generatorCache.TryGetValue(map, out var byCluster)
+            && byCluster.TryGetValue(cluster, out List<Building_ChickenStasisGenerator> cached))
+        {
+            return cached;
+        }
+
+        var found = new List<Building_ChickenStasisGenerator>();
+        var seen = new HashSet<Building_ChickenStasisGenerator>();
         foreach (Building_ChickenBatteryCage cage in cluster)
         {
             if (!Alive(cage) || cage.Map == null)
@@ -130,7 +197,6 @@ public static class CageNetwork
                 continue;
             }
 
-            Map map = cage.Map;
             foreach (IntVec3 cell in GenAdj.CellsAdjacent8Way(cage))
             {
                 if (!cell.InBounds(map))
@@ -141,20 +207,23 @@ public static class CageNetwork
                 foreach (Thing thing in cell.GetThingList(map))
                 {
                     if (thing is Building_ChickenStasisGenerator generator
-                        && generator.IsFieldOn)
+                        && !generator.Destroyed
+                        && seen.Add(generator))
                     {
-                        any = true;
-                        int candidate = generator.TimeScale;
-                        if (candidate > scale)
-                        {
-                            scale = candidate;
-                        }
+                        found.Add(generator);
                     }
                 }
             }
         }
 
-        return any ? scale : CageTimeScaleMath.NormalScale;
+        if (!generatorCache.TryGetValue(map, out byCluster))
+        {
+            byCluster = new Dictionary<IReadOnlyList<Building_ChickenBatteryCage>, List<Building_ChickenStasisGenerator>>();
+            generatorCache[map] = byCluster;
+        }
+
+        byCluster[cluster] = found;
+        return found;
     }
 
     /**
@@ -219,9 +288,10 @@ public static class CageNetwork
     {
         PruneDeadMaps();
 
-        // The rebuild replaces every cluster instance, so verdicts remembered
-        // against the old instances go with them.
+        // The rebuild replaces every cluster instance, so verdicts and
+        // generator lists remembered against the old instances go with them.
         cleaningStatusCache.Remove(map);
+        generatorCache.Remove(map);
 
         var byCage = new Dictionary<Building_ChickenBatteryCage, List<Building_ChickenBatteryCage>>();
         var all = new List<Building_ChickenBatteryCage>(Cages(map));
@@ -286,6 +356,7 @@ public static class CageNetwork
         clusterCache.Remove(map);
         clusterCacheTick.Remove(map);
         cleaningStatusCache.Remove(map);
+        generatorCache.Remove(map);
     }
 
     /**
@@ -351,6 +422,7 @@ public static class CageNetwork
             clusterCache.Remove(map);
             clusterCacheTick.Remove(map);
             cleaningStatusCache.Remove(map);
+            generatorCache.Remove(map);
         }
     }
 

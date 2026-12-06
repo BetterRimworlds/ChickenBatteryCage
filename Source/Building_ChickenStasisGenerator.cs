@@ -44,6 +44,24 @@ public class Building_ChickenStasisGenerator : Building
         base.SpawnSetup(map, respawningAfterLoad);
         power = GetComp<CompPowerTrader>();
         timeScale = CageTimeScaleMath.Clamp(timeScale);
+
+        // A new generator changes which networks are driven, and the cluster
+        // cache also remembers its time-field membership, so rebuild both now
+        // rather than leaving the field invisible for up to one cache window.
+        CageNetwork.Invalidate(map);
+    }
+
+    public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+    {
+        Map map = Map;
+        if (map != null)
+        {
+            // Removing a generator leaves its network running at ordinary time;
+            // drop the cached membership at once.
+            CageNetwork.Invalidate(map);
+        }
+
+        base.DeSpawn(mode);
     }
 
     /// True while the building is spawned, switched on, and actually powered.

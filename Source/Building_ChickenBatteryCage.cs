@@ -2063,6 +2063,23 @@ public class Building_ChickenBatteryCage : Building
         // tick credited new time: a batch retained by a failed placement must
         // still be retried on the first settlement, a same-tick pass, or a
         // rewound clock. New production stays gated inside accrual.
+        //
+        // Only one live member needs to try: the release itself sizes the stack
+        // from the whole cluster's laying, sums the whole box, and re-splits the
+        // remainder across every member, so having each member repeat it burned
+        // a full cluster-wide laying scan per cage per rare tick to find a box
+        // the first member had already emptied. Every member ticks on its own
+        // rare tick, so the chosen one acts within one rare interval; if it is
+        // gone, the next live member takes over on its own tick.
+        IReadOnlyList<Building_ChickenBatteryCage> cluster = CageNetwork.Cluster(this);
+        if (cluster.Count > 1
+            && cluster[0] != this
+            && cluster[0] != null
+            && !cluster[0].Destroyed)
+        {
+            return;
+        }
+
         ReleaseEggBatches();
     }
 
@@ -2137,6 +2154,15 @@ public class Building_ChickenBatteryCage : Building
 
         int elapsed = now - eggCheckedAtTick;
         eggCheckedAtTick = now;
+
+        // Nothing to credit for an empty cage, and no reason to resolve the
+        // cluster's clock or shared feed for it: it still notices the stack
+        // release in EvaluateEggProduction.
+        if (elapsed <= 0 || chickens == null || chickens.Count == 0)
+        {
+            return;
+        }
+
         int scale = CageNetwork.TimeScale(CageNetwork.Cluster(this));
         ApplyEggProductionElapsed(CageTimeScaleMath.ScaleTicks(elapsed, scale));
     }

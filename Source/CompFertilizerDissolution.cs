@@ -142,17 +142,32 @@ public class CompFertilizerDissolution : ThingComp
         IsBeingRainedOn,
         Props.dissolutionFactorRain);
 
+    /// How often the passive clock is polled. A pack needs days to dissolve, so
+    /// checking every tick was pure overhead on every stocked pile — the room
+    /// lookups and shelf test dominated this component's cost. The check is
+    /// staggered by thing ID, so a big stockpile does not all land on one tick.
+    const int CheckIntervalTicks = 60;
+
     public override void CompTick()
     {
         base.CompTick();
 
-        if (parent == null || parent.Destroyed || parent.MapHeld == null
-            || IsFrozen || !IsOutdoors || !SitsOnWorkingGround)
+        if (parent == null || parent.Destroyed || parent.MapHeld == null)
         {
             return;
         }
 
-        dissolveTicks++;
+        if (!parent.IsHashIntervalTick(CheckIntervalTicks))
+        {
+            return;
+        }
+
+        if (IsFrozen || !IsOutdoors || !SitsOnWorkingGround)
+        {
+            return;
+        }
+
+        dissolveTicks += CheckIntervalTicks;
         if (dissolveTicks >= IntervalTicks)
         {
             TriggerDissolution(1);
